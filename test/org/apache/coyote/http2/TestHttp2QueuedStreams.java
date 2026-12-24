@@ -214,9 +214,10 @@ public class TestHttp2QueuedStreams extends Http2TestBase {
 
         sendSettings(0, false, new SettingValue(4, 65535));
         end = System.nanoTime() + 10_000_000_000L;
-        while (blocked.get() > 0 && System.nanoTime() < end) {
+        while ((blocked.get() > 0 || asyncErrors.get() < 1) && System.nanoTime() < end) {
             Thread.sleep(50);
         }
+        Assert.assertEquals("onError() calls", 1, asyncErrors.get());
         waitForQueuedStreams(0);
         waitForRetainedStreams(0);
     }
